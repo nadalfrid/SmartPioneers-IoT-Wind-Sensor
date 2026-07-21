@@ -1,0 +1,28 @@
+# Private Raspberry Pi Pico configuration
+pico/config.py
+
+# Secret and environment files
+.env
+*.env
+secrets.py
+
+# Python cache
+__pycache__/
+*.pyc
+
+# VS Code settings
+.vscode/
+
+# JetBrains settings
+.idea/
+
+# Windows system files
+Thumbs.db
+desktop.ini
+
+# macOS system files
+.DS_Store
+
+# Temporary files
+*.tmp
+*.log

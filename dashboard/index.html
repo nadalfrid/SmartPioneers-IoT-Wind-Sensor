@@ -1,0 +1,1444 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+  >
+
+  <meta
+    name="description"
+    content="SmartPioneers IoT environmental monitoring dashboard for wind direction, temperature, and light intensity."
+  >
+
+  <title>SmartPioneers - IoT Monitor</title>
+
+  <!-- Tailwind CSS browser build -->
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+
+<body class="bg-slate-900 min-h-screen p-2 sm:p-4 md:p-6">
+
+  <div class="max-w-6xl mx-auto space-y-3 md:space-y-4">
+
+    <!-- ===================================================== -->
+    <!-- HEADER -->
+    <!-- ===================================================== -->
+
+    <header class="bg-slate-800 border-2 border-slate-700 p-3 md:p-4">
+
+      <div
+        class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 md:gap-0"
+      >
+
+        <div class="flex items-center gap-3 md:gap-4">
+
+          <img
+            src="logo_iot.png"
+            alt="SmartPioneers logo"
+            class="h-10 w-10 md:h-12 md:w-12 object-contain flex-shrink-0"
+          >
+
+          <div>
+
+            <h1
+              class="text-xl md:text-2xl font-bold text-amber-400 uppercase tracking-wider"
+            >
+              SmartPioneers
+            </h1>
+
+            <p class="text-xs md:text-sm text-slate-400 mt-1 font-mono">
+              ENVIRONMENTAL MONITORING SYSTEM
+            </p>
+
+          </div>
+
+        </div>
+
+        <div
+          class="text-left md:text-right border-t-2 md:border-t-0 md:border-l-2 border-slate-700 pt-3 md:pt-0 md:pl-4"
+        >
+
+          <div
+            class="text-xs text-slate-400 uppercase tracking-wider font-mono"
+          >
+            System Mode
+          </div>
+
+          <div
+            id="connectionStatus"
+            class="text-base md:text-lg font-mono font-bold text-slate-500 mt-1"
+          >
+            CONNECTING...
+          </div>
+
+          <div
+            class="text-xs text-slate-400 uppercase tracking-wider font-mono mt-2"
+          >
+            Last Cloud Read
+          </div>
+
+          <div
+            id="lastUpdate"
+            class="text-sm font-mono font-bold text-green-400 mt-1"
+          >
+
+            <div id="lastUpdateDate">--</div>
+
+            <div
+              id="lastUpdateTime"
+              class="text-xs"
+            >
+              --:--
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </header>
+
+    <!-- ===================================================== -->
+    <!-- WIND DIRECTION -->
+    <!-- ===================================================== -->
+
+    <section class="bg-slate-800 border-2 border-slate-700 p-3 md:p-4">
+
+      <div
+        class="text-xs text-amber-400 uppercase tracking-wider mb-3 md:mb-4 font-mono font-bold border-b-2 border-slate-700 pb-2"
+      >
+        WIND DIRECTION SENSOR
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
+
+        <!-- Compass -->
+        <div class="bg-slate-900 border-2 border-slate-600 p-3 md:p-4">
+
+          <div
+            class="text-xs text-slate-400 uppercase tracking-wider mb-3 md:mb-4 font-mono"
+          >
+            Current Direction
+          </div>
+
+          <div class="flex items-center justify-center mb-3 md:mb-4">
+
+            <div class="relative w-40 h-40 sm:w-48 sm:h-48 mx-auto">
+
+              <svg
+                class="w-full h-full"
+                viewBox="0 0 200 200"
+                role="img"
+                aria-label="Wind direction compass"
+              >
+
+                <circle
+                  cx="100"
+                  cy="100"
+                  r="90"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  class="text-slate-600"
+                />
+
+                <circle
+                  cx="100"
+                  cy="100"
+                  r="70"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1"
+                  class="text-slate-700"
+                />
+
+                <text
+                  x="100"
+                  y="25"
+                  text-anchor="middle"
+                  fill="currentColor"
+                  font-size="16"
+                  font-weight="bold"
+                  class="text-amber-400"
+                >
+                  N
+                </text>
+
+                <text
+                  x="175"
+                  y="105"
+                  text-anchor="middle"
+                  fill="currentColor"
+                  font-size="16"
+                  font-weight="bold"
+                  class="text-amber-400"
+                >
+                  E
+                </text>
+
+                <text
+                  x="100"
+                  y="185"
+                  text-anchor="middle"
+                  fill="currentColor"
+                  font-size="16"
+                  font-weight="bold"
+                  class="text-amber-400"
+                >
+                  S
+                </text>
+
+                <text
+                  x="25"
+                  y="105"
+                  text-anchor="middle"
+                  fill="currentColor"
+                  font-size="16"
+                  font-weight="bold"
+                  class="text-amber-400"
+                >
+                  W
+                </text>
+
+                <g
+                  id="windArrow"
+                  transform="rotate(0 100 100)"
+                  class="transition-transform duration-700 ease-in-out"
+                >
+
+                  <line
+                    x1="100"
+                    y1="100"
+                    x2="100"
+                    y2="40"
+                    stroke="currentColor"
+                    stroke-width="4"
+                    stroke-linecap="round"
+                    class="text-green-400"
+                  />
+
+                  <polygon
+                    points="100,30 95,45 105,45"
+                    fill="currentColor"
+                    class="text-green-400"
+                  />
+
+                </g>
+
+              </svg>
+
+            </div>
+
+          </div>
+
+          <div class="text-center border-t-2 border-slate-700 pt-3 md:pt-4">
+
+            <div
+              id="windDegrees"
+              class="text-3xl md:text-4xl font-mono font-bold text-green-400 mb-1"
+            >
+              --°
+            </div>
+
+            <div
+              id="windCompass"
+              class="text-xs md:text-sm text-amber-400 font-mono uppercase"
+            >
+              --
+            </div>
+
+          </div>
+
+        </div>
+
+        <!-- Wind details -->
+        <div class="space-y-2 md:space-y-3">
+
+          <div class="bg-slate-900 border-2 border-slate-600 p-2 md:p-3">
+
+            <div class="flex items-center justify-between mb-2 gap-2">
+
+              <span
+                class="text-xs text-slate-400 uppercase font-mono flex-shrink-0"
+              >
+                Data Source
+              </span>
+
+              <span
+                id="vaneStatus"
+                class="text-xs font-mono font-bold text-blue-400 px-2 py-1 bg-blue-900 border border-blue-600 whitespace-nowrap"
+              >
+                CLOUD SYNC
+              </span>
+
+            </div>
+
+            <p class="text-xs text-slate-500 font-mono">
+              READING FROM THINGSPEAK
+            </p>
+
+          </div>
+
+          <div class="bg-slate-900 border-2 border-slate-600 p-2 md:p-3">
+
+            <div class="flex items-center justify-between mb-2 gap-2">
+
+              <span
+                class="text-xs text-slate-400 uppercase font-mono flex-shrink-0"
+              >
+                Analog Output (Est)
+              </span>
+
+              <span
+                id="analogValue"
+                class="text-lg md:text-xl font-mono font-bold text-amber-400 whitespace-nowrap"
+              >
+                -- V
+              </span>
+
+            </div>
+
+            <p class="text-xs text-slate-500 font-mono">
+              MAPPED FROM DEGREES
+            </p>
+
+          </div>
+
+          <div class="bg-slate-900 border-2 border-slate-600 p-2 md:p-3">
+
+            <div class="flex items-center justify-between mb-2 gap-2">
+
+              <span
+                class="text-xs text-slate-400 uppercase font-mono flex-shrink-0"
+              >
+                Calibration Status
+              </span>
+
+              <span
+                class="text-xs font-mono font-bold text-green-400 px-2 py-1 bg-green-900 border border-green-600 whitespace-nowrap"
+              >
+                CALIBRATED
+              </span>
+
+            </div>
+
+            <p class="text-xs text-slate-500 font-mono">
+              0–360° RANGE MAPPED
+            </p>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- TEMPERATURE AND LIGHT -->
+    <!-- ===================================================== -->
+
+    <section class="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-4">
+
+      <!-- Temperature -->
+      <div class="bg-slate-800 border-2 border-slate-700 p-3 md:p-4">
+
+        <div
+          class="text-xs text-slate-400 uppercase tracking-wider mb-2 font-mono"
+        >
+          Temperature
+        </div>
+
+        <div
+          class="text-3xl md:text-4xl font-mono font-bold text-amber-400 mb-1"
+        >
+
+          <span id="airTemp">--</span>
+
+          <span class="text-xl md:text-2xl text-slate-500">
+            °C
+          </span>
+
+        </div>
+
+        <p
+          class="text-xs text-slate-500 font-mono border-t-2 border-slate-700 pt-2 mt-2"
+        >
+          RASPBERRY PI PICO INTERNAL TEMPERATURE
+        </p>
+
+      </div>
+
+      <!-- Light -->
+      <div class="bg-slate-800 border-2 border-slate-700 p-3 md:p-4">
+
+        <div
+          class="text-xs text-slate-400 uppercase tracking-wider mb-2 font-mono"
+        >
+          Light Intensity
+        </div>
+
+        <div
+          class="text-3xl md:text-4xl font-mono font-bold text-yellow-300 mb-1"
+        >
+
+          <span id="lightLevel">--</span>
+
+          <span class="text-xl md:text-2xl text-slate-500">
+            %
+          </span>
+
+        </div>
+
+        <div
+          class="w-full bg-slate-700 h-2 mt-2 rounded-full overflow-hidden"
+          role="progressbar"
+          aria-label="Light intensity percentage"
+          aria-valuemin="0"
+          aria-valuemax="100"
+          aria-valuenow="0"
+          id="lightProgress"
+        >
+
+          <div
+            id="lightBar"
+            class="bg-yellow-400 h-full transition-all duration-300"
+            style="width: 0%"
+          ></div>
+
+        </div>
+
+        <p
+          class="text-xs text-slate-500 font-mono border-t-2 border-slate-700 pt-2 mt-2"
+        >
+          LDR PHOTORESISTOR
+        </p>
+
+      </div>
+
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- LIVE DATA LOG -->
+    <!-- ===================================================== -->
+
+    <section class="bg-slate-800 border-2 border-slate-700 p-3 md:p-4">
+
+      <div
+        class="text-xs text-amber-400 uppercase tracking-wider mb-3 md:mb-4 font-mono font-bold border-b-2 border-slate-700 pb-2"
+      >
+        LIVE DATA LOG
+      </div>
+
+      <div
+        class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 sm:gap-0 mb-3 md:mb-4"
+      >
+
+        <div class="text-xs text-slate-400 font-mono">
+          Export
+        </div>
+
+        <div class="flex gap-2 w-full sm:w-auto">
+
+          <button
+            id="downloadCsvBtn"
+            type="button"
+            class="flex-1 sm:flex-none px-3 md:px-4 py-2.5 md:py-2 bg-amber-500 text-slate-900 text-xs md:text-sm font-bold uppercase font-mono hover:bg-amber-600 active:bg-amber-700 transition-colors border-2 border-amber-400 touch-manipulation disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+
+            <span class="hidden sm:inline">
+              Download CSV (Last 7 Days)
+            </span>
+
+            <span class="sm:hidden">
+              Download CSV
+            </span>
+
+          </button>
+
+        </div>
+
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-3 md:gap-4">
+
+        <!-- Wind chart -->
+        <div
+          class="bg-slate-900 border-2 border-slate-600 p-3 md:p-4 lg:col-span-2"
+        >
+
+          <div
+            class="text-xs text-slate-400 uppercase tracking-wider mb-2 font-mono"
+          >
+            Wind Direction (Degrees)
+          </div>
+
+          <div style="height: 180px; min-height: 180px;">
+
+            <canvas
+              id="windDirectionChart"
+              aria-label="Wind direction chart"
+              role="img"
+            ></canvas>
+
+          </div>
+
+        </div>
+
+        <!-- Temperature chart -->
+        <div class="bg-slate-900 border-2 border-slate-600 p-3 md:p-4">
+
+          <div
+            class="text-xs text-slate-400 uppercase tracking-wider mb-2 font-mono"
+          >
+            Temperature (°C)
+          </div>
+
+          <div style="height: 180px; min-height: 180px;">
+
+            <canvas
+              id="airTempChart"
+              aria-label="Temperature chart"
+              role="img"
+            ></canvas>
+
+          </div>
+
+        </div>
+
+        <!-- Light chart -->
+        <div class="bg-slate-900 border-2 border-slate-600 p-3 md:p-4">
+
+          <div
+            class="text-xs text-slate-400 uppercase tracking-wider mb-2 font-mono"
+          >
+            Light Intensity (%)
+          </div>
+
+          <div style="height: 180px; min-height: 180px;">
+
+            <canvas
+              id="lightChart"
+              aria-label="Light intensity chart"
+              role="img"
+            ></canvas>
+
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- Status message -->
+      <div
+        id="statusMsg"
+        class="hidden mt-4 p-3 text-xs font-mono border-2"
+        role="status"
+        aria-live="polite"
+      ></div>
+
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- COURSE INFORMATION -->
+    <!-- ===================================================== -->
+
+    <section class="bg-slate-800 border-2 border-slate-700 p-3 md:p-4">
+
+      <div
+        class="text-xs text-amber-400 uppercase tracking-wider mb-3 md:mb-4 font-mono font-bold border-b-2 border-slate-700 pb-2"
+      >
+        Course Information
+      </div>
+
+      <div
+        class="text-xs md:text-sm font-bold text-slate-300 mb-4 md:mb-6 font-mono"
+      >
+        CSM 3313 - INTERNET OF THINGS
+
+        <br>
+
+        <span class="text-xs text-slate-500">
+          SEMESTER I, 2025/26 SESSION
+        </span>
+
+      </div>
+
+      <div
+        class="text-xs text-amber-400 uppercase tracking-wider mb-3 md:mb-4 font-mono font-bold border-t-2 border-slate-700 pt-3 md:pt-4"
+      >
+        Team Members
+      </div>
+
+      <div class="space-y-2 text-xs text-slate-300 font-mono">
+
+        <div
+          class="flex flex-col sm:flex-row sm:items-start gap-2 sm:gap-4 bg-slate-900 border border-slate-600 p-2"
+        >
+
+          <span
+            class="font-bold text-amber-400 sm:w-20 sm:flex-shrink-0"
+          >
+            S72424
+          </span>
+
+          <span class="font-light flex-1 break-words">
+            MUHAMMAD FAOZAN ZIKRY BIN MOHD RIZAL
+          </span>
+
+        </div>
+
+        <div
+          class="flex flex-col sm:flex-row sm:items-start gap-2 sm:gap-4 bg-slate-900 border border-slate-600 p-2"
+        >
+
+          <span
+            class="font-bold text-amber-400 sm:w-20 sm:flex-shrink-0"
+          >
+            S72370
+          </span>
+
+          <span class="font-light flex-1 break-words">
+            WAN MUHAMMAD ADIB ARSYAD BIN WAN MUHAMMAD
+          </span>
+
+        </div>
+
+        <div
+          class="flex flex-col sm:flex-row sm:items-start gap-2 sm:gap-4 bg-slate-900 border border-slate-600 p-2"
+        >
+
+          <span
+            class="font-bold text-amber-400 sm:w-20 sm:flex-shrink-0"
+          >
+            S70383
+          </span>
+
+          <span class="font-light flex-1 break-words">
+            NURFAULINA ALIA BINTI BURHANUD-DIN
+          </span>
+
+        </div>
+
+        <div
+          class="flex flex-col sm:flex-row sm:items-start gap-2 sm:gap-4 bg-slate-900 border border-slate-600 p-2"
+        >
+
+          <span
+            class="font-bold text-amber-400 sm:w-20 sm:flex-shrink-0"
+          >
+            S70704
+          </span>
+
+          <span class="font-light flex-1 break-words">
+            NUR HAZIQAH HUSNA BINTI AJI
+          </span>
+
+        </div>
+
+        <div
+          class="flex flex-col sm:flex-row sm:items-start gap-2 sm:gap-4 bg-slate-900 border border-slate-600 p-2"
+        >
+
+          <span
+            class="font-bold text-amber-400 sm:w-20 sm:flex-shrink-0"
+          >
+            S72404
+          </span>
+
+          <span class="font-light flex-1 break-words">
+            MUHAMMAD NASRUL AMIN BIN ZAIDY
+          </span>
+
+        </div>
+
+      </div>
+
+    </section>
+
+  </div>
+
+  <script>
+    "use strict";
+
+    // =====================================================
+    // 1. CONFIGURATION
+    // =====================================================
+
+    const TS_CHANNEL_ID = "3217474";
+
+    /*
+     * For a private ThingSpeak channel, replace the placeholder below
+     * with the channel's read API key before testing locally.
+     *
+     * Do not place a ThingSpeak WRITE key inside this HTML file.
+     *
+     * For a public ThingSpeak channel, this may be left empty:
+     * const TS_API_KEY = "";
+     */
+    const TS_API_KEY = "YOUR_READ_API_KEY";
+
+    const UPDATE_INTERVAL = 15 * 60 * 1000;
+    const MAX_DATA_POINTS = 30;
+
+    // =====================================================
+    // 2. DOM ELEMENTS
+    // =====================================================
+
+    const elements = {
+      connectionStatus: document.getElementById("connectionStatus"),
+      lastUpdateDate: document.getElementById("lastUpdateDate"),
+      lastUpdateTime: document.getElementById("lastUpdateTime"),
+
+      windDegrees: document.getElementById("windDegrees"),
+      windCompass: document.getElementById("windCompass"),
+      analogValue: document.getElementById("analogValue"),
+      windArrow: document.getElementById("windArrow"),
+
+      airTemp: document.getElementById("airTemp"),
+
+      lightLevel: document.getElementById("lightLevel"),
+      lightBar: document.getElementById("lightBar"),
+      lightProgress: document.getElementById("lightProgress"),
+
+      statusMsg: document.getElementById("statusMsg"),
+      downloadCsvBtn: document.getElementById("downloadCsvBtn")
+    };
+
+    // =====================================================
+    // 3. DATA STORAGE
+    // =====================================================
+
+    const timeLabels = [];
+    const airTempData = [];
+    const lightData = [];
+    const windDirectionData = [];
+
+    let lastEntryId = null;
+    let statusTimeoutId = null;
+
+    // =====================================================
+    // 4. HELPER FUNCTIONS
+    // =====================================================
+
+    function parseReading(value, fallback = 0) {
+      const parsedValue = Number.parseFloat(value);
+
+      return Number.isFinite(parsedValue)
+        ? parsedValue
+        : fallback;
+    }
+
+    function clamp(value, minimum, maximum) {
+      return Math.min(Math.max(value, minimum), maximum);
+    }
+
+    function normalizeDegrees(degrees) {
+      return ((degrees % 360) + 360) % 360;
+    }
+
+    function degreesToCompass(degrees) {
+      const directions = [
+        "N",
+        "NNE",
+        "NE",
+        "ENE",
+        "E",
+        "ESE",
+        "SE",
+        "SSE",
+        "S",
+        "SSW",
+        "SW",
+        "WSW",
+        "W",
+        "WNW",
+        "NW",
+        "NNW"
+      ];
+
+      const normalizedDegrees = normalizeDegrees(degrees);
+      const directionIndex =
+        Math.round(normalizedDegrees / 22.5) % directions.length;
+
+      return directions[directionIndex];
+    }
+
+    function formatTime(date) {
+      const hours = String(date.getHours()).padStart(2, "0");
+      const minutes = String(date.getMinutes()).padStart(2, "0");
+
+      return `${hours}:${minutes}`;
+    }
+
+    function buildThingSpeakUrl(endpoint, parameters = {}) {
+      const url = new URL(
+        `https://api.thingspeak.com/channels/${TS_CHANNEL_ID}/${endpoint}`
+      );
+
+      if (
+        TS_API_KEY &&
+        TS_API_KEY !== "YOUR_READ_API_KEY"
+      ) {
+        url.searchParams.set("api_key", TS_API_KEY);
+      }
+
+      for (const [key, value] of Object.entries(parameters)) {
+        url.searchParams.set(key, String(value));
+      }
+
+      return url.toString();
+    }
+
+    function showStatus(message, type = "info") {
+      if (statusTimeoutId !== null) {
+        window.clearTimeout(statusTimeoutId);
+      }
+
+      const typeClasses = {
+        success:
+          "text-green-300 border-green-600 bg-green-950",
+
+        error:
+          "text-red-300 border-red-600 bg-red-950",
+
+        info:
+          "text-amber-300 border-amber-600 bg-amber-950"
+      };
+
+      elements.statusMsg.textContent = message.toUpperCase();
+
+      elements.statusMsg.className =
+        `mt-4 p-3 text-xs font-mono border-2 ${
+          typeClasses[type] || typeClasses.info
+        }`;
+
+      elements.statusMsg.classList.remove("hidden");
+
+      statusTimeoutId = window.setTimeout(() => {
+        elements.statusMsg.classList.add("hidden");
+      }, 5000);
+    }
+
+    function setConnectionStatus(status, isOnline) {
+      elements.connectionStatus.textContent = status;
+
+      elements.connectionStatus.className =
+        isOnline
+          ? "text-base md:text-lg font-mono font-bold text-green-400 mt-1"
+          : "text-base md:text-lg font-mono font-bold text-red-400 mt-1";
+    }
+
+    function removeOldestChartPointIfRequired() {
+      if (timeLabels.length >= MAX_DATA_POINTS) {
+        timeLabels.shift();
+        airTempData.shift();
+        lightData.shift();
+        windDirectionData.shift();
+      }
+    }
+
+    // =====================================================
+    // 5. CHART CONFIGURATION
+    // =====================================================
+
+    const baseChartOptions = {
+      responsive: true,
+      maintainAspectRatio: false,
+
+      animation: {
+        duration: 400
+      },
+
+      interaction: {
+        intersect: false,
+        mode: "index"
+      },
+
+      plugins: {
+        legend: {
+          display: false
+        }
+      },
+
+      scales: {
+        x: {
+          ticks: {
+            color: "#94a3b8",
+
+            font: {
+              family: "monospace",
+              size: 10
+            }
+          },
+
+          grid: {
+            color: "#334155"
+          }
+        },
+
+        y: {
+          ticks: {
+            color: "#94a3b8",
+
+            font: {
+              family: "monospace",
+              size: 10
+            }
+          },
+
+          grid: {
+            color: "#334155"
+          }
+        }
+      }
+    };
+
+    const airTempChart = new Chart(
+      document.getElementById("airTempChart"),
+      {
+        type: "line",
+
+        data: {
+          labels: timeLabels,
+
+          datasets: [
+            {
+              label: "Temperature",
+              data: airTempData,
+              borderColor: "#fbbf24",
+              backgroundColor: "rgba(251, 191, 36, 0.1)",
+              borderWidth: 2,
+              fill: true,
+              pointRadius: 2,
+              tension: 0.2
+            }
+          ]
+        },
+
+        options: baseChartOptions
+      }
+    );
+
+    const lightChart = new Chart(
+      document.getElementById("lightChart"),
+      {
+        type: "line",
+
+        data: {
+          labels: timeLabels,
+
+          datasets: [
+            {
+              label: "Light Intensity",
+              data: lightData,
+              borderColor: "#fde047",
+              backgroundColor: "rgba(253, 224, 71, 0.1)",
+              borderWidth: 2,
+              fill: true,
+              pointRadius: 2,
+              tension: 0.2
+            }
+          ]
+        },
+
+        options: {
+          ...baseChartOptions,
+
+          scales: {
+            ...baseChartOptions.scales,
+
+            y: {
+              ...baseChartOptions.scales.y,
+              min: 0,
+              max: 100
+            }
+          }
+        }
+      }
+    );
+
+    const windDirectionChart = new Chart(
+      document.getElementById("windDirectionChart"),
+      {
+        type: "line",
+
+        data: {
+          labels: timeLabels,
+
+          datasets: [
+            {
+              label: "Wind Direction",
+              data: windDirectionData,
+              borderColor: "#4ade80",
+              backgroundColor: "rgba(74, 222, 128, 0.1)",
+              borderWidth: 2,
+              fill: true,
+              pointRadius: 2,
+              tension: 0.2
+            }
+          ]
+        },
+
+        options: {
+          ...baseChartOptions,
+
+          scales: {
+            ...baseChartOptions.scales,
+
+            y: {
+              ...baseChartOptions.scales.y,
+              min: 0,
+              max: 360,
+
+              ticks: {
+                ...baseChartOptions.scales.y.ticks,
+                stepSize: 45
+              }
+            }
+          }
+        }
+      }
+    );
+
+    function updateAllCharts() {
+      airTempChart.update();
+      lightChart.update();
+      windDirectionChart.update();
+    }
+
+    // =====================================================
+    // 6. DASHBOARD UPDATE
+    // =====================================================
+
+    function updateDashboardWithRealData(
+      temperature,
+      light,
+      windDirection,
+      isNewData = false,
+      thingSpeakTimestamp = null
+    ) {
+      const parsedTemperature = parseReading(temperature);
+      const parsedLight = parseReading(light);
+      const parsedWindDirection = parseReading(windDirection);
+
+      const normalizedLight = clamp(parsedLight, 0, 100);
+      const normalizedWind = normalizeDegrees(parsedWindDirection);
+
+      elements.airTemp.textContent =
+        parsedTemperature.toFixed(1);
+
+      elements.lightLevel.textContent =
+        Math.round(normalizedLight);
+
+      elements.lightBar.style.width =
+        `${normalizedLight}%`;
+
+      elements.lightProgress.setAttribute(
+        "aria-valuenow",
+        String(Math.round(normalizedLight))
+      );
+
+      elements.windDegrees.textContent =
+        `${Math.round(normalizedWind)}°`;
+
+      elements.windCompass.textContent =
+        degreesToCompass(normalizedWind);
+
+      elements.analogValue.textContent =
+        `${((normalizedWind / 360) * 5).toFixed(2)} V`;
+
+      elements.windArrow.setAttribute(
+        "transform",
+        `rotate(${normalizedWind} 100 100)`
+      );
+
+      const updateTime = thingSpeakTimestamp
+        ? new Date(thingSpeakTimestamp)
+        : new Date();
+
+      if (!Number.isNaN(updateTime.getTime())) {
+        elements.lastUpdateDate.textContent =
+          updateTime.toLocaleDateString(
+            "en-US",
+            {
+              month: "short",
+              day: "numeric",
+              year: "numeric"
+            }
+          );
+
+        elements.lastUpdateTime.textContent =
+          formatTime(updateTime);
+      }
+
+      if (isNewData) {
+        removeOldestChartPointIfRequired();
+
+        timeLabels.push(formatTime(updateTime));
+        airTempData.push(parsedTemperature);
+        lightData.push(normalizedLight);
+        windDirectionData.push(normalizedWind);
+
+        updateAllCharts();
+      }
+    }
+
+    // =====================================================
+    // 7. FETCH HISTORICAL DATA
+    // =====================================================
+
+    async function fetchHistoricalData() {
+      try {
+        const url = buildThingSpeakUrl(
+          "feeds.json",
+          {
+            results: MAX_DATA_POINTS
+          }
+        );
+
+        const response = await fetch(url);
+
+        if (!response.ok) {
+          throw new Error(
+            `ThingSpeak historical request failed with status ${response.status}.`
+          );
+        }
+
+        const data = await response.json();
+
+        if (
+          !Array.isArray(data.feeds) ||
+          data.feeds.length === 0
+        ) {
+          console.warn(
+            "No historical ThingSpeak data was found."
+          );
+
+          return;
+        }
+
+        timeLabels.length = 0;
+        airTempData.length = 0;
+        lightData.length = 0;
+        windDirectionData.length = 0;
+
+        for (const feed of data.feeds) {
+          if (!feed.created_at) {
+            continue;
+          }
+
+          const feedTime = new Date(feed.created_at);
+
+          if (Number.isNaN(feedTime.getTime())) {
+            continue;
+          }
+
+          const temperature =
+            parseReading(feed.field1);
+
+          const light =
+            clamp(parseReading(feed.field2), 0, 100);
+
+          const wind =
+            normalizeDegrees(parseReading(feed.field3));
+
+          timeLabels.push(formatTime(feedTime));
+          airTempData.push(temperature);
+          lightData.push(light);
+          windDirectionData.push(wind);
+        }
+
+        const latestFeed =
+          data.feeds[data.feeds.length - 1];
+
+        if (latestFeed) {
+          lastEntryId = latestFeed.entry_id;
+
+          updateDashboardWithRealData(
+            latestFeed.field1,
+            latestFeed.field2,
+            latestFeed.field3,
+            false,
+            latestFeed.created_at
+          );
+        }
+
+        updateAllCharts();
+
+      } catch (error) {
+        console.error(
+          "Historical Data Fetch Error:",
+          error
+        );
+
+        showStatus(
+          "Unable to load historical ThingSpeak data.",
+          "error"
+        );
+      }
+    }
+
+    // =====================================================
+    // 8. FETCH LATEST DATA
+    // =====================================================
+
+    async function fetchThingSpeakData() {
+      try {
+        const url = buildThingSpeakUrl(
+          "feeds/last.json"
+        );
+
+        const response = await fetch(url);
+
+        if (!response.ok) {
+          throw new Error(
+            `ThingSpeak latest-data request failed with status ${response.status}.`
+          );
+        }
+
+        const data = await response.json();
+
+        if (!data || data.entry_id === undefined) {
+          throw new Error(
+            "ThingSpeak returned an invalid latest-data response."
+          );
+        }
+
+        const currentEntryId = data.entry_id;
+
+        const isNewData =
+          lastEntryId === null ||
+          currentEntryId !== lastEntryId;
+
+        updateDashboardWithRealData(
+          data.field1,
+          data.field2,
+          data.field3,
+          isNewData,
+          data.created_at
+        );
+
+        if (isNewData) {
+          lastEntryId = currentEntryId;
+        }
+
+        setConnectionStatus(
+          "ONLINE / SYNCED",
+          true
+        );
+
+      } catch (error) {
+        console.error(
+          "Latest Data Fetch Error:",
+          error
+        );
+
+        setConnectionStatus(
+          "OFFLINE / ERROR",
+          false
+        );
+      }
+    }
+
+    // =====================================================
+    // 9. CSV EXPORT
+    // =====================================================
+
+    async function downloadCsv() {
+      const originalButtonText =
+        elements.downloadCsvBtn.innerHTML;
+
+      elements.downloadCsvBtn.disabled = true;
+
+      elements.downloadCsvBtn.textContent =
+        "EXPORTING...";
+
+      showStatus(
+        "Fetching the last seven days of ThingSpeak data.",
+        "info"
+      );
+
+      try {
+        const url = buildThingSpeakUrl(
+          "feeds.json",
+          {
+            days: 7
+          }
+        );
+
+        const response = await fetch(url);
+
+        if (!response.ok) {
+          throw new Error(
+            `ThingSpeak CSV request failed with status ${response.status}.`
+          );
+        }
+
+        const data = await response.json();
+
+        if (
+          !Array.isArray(data.feeds) ||
+          data.feeds.length === 0
+        ) {
+          showStatus(
+            "No data was found for the last seven days.",
+            "error"
+          );
+
+          return;
+        }
+
+        const rows = [
+          [
+            "timestamp",
+            "date",
+            "Temperature_C",
+            "Light_Percent",
+            "Wind_Degrees"
+          ].join(",")
+        ];
+
+        for (const feed of data.feeds) {
+          if (!feed.created_at) {
+            continue;
+          }
+
+          const feedDate = new Date(feed.created_at);
+
+          if (Number.isNaN(feedDate.getTime())) {
+            continue;
+          }
+
+          const dateString =
+            feedDate.toISOString().split("T")[0];
+
+          const timeString =
+            feedDate.toLocaleTimeString(
+              "en-US",
+              {
+                hour12: false
+              }
+            );
+
+          const timestamp =
+            `${dateString} ${timeString}`;
+
+          const temperature =
+            parseReading(feed.field1).toFixed(1);
+
+          const light =
+            clamp(
+              parseReading(feed.field2),
+              0,
+              100
+            ).toFixed(0);
+
+          const wind =
+            normalizeDegrees(
+              parseReading(feed.field3)
+            ).toFixed(0);
+
+          rows.push(
+            [
+              timestamp,
+              dateString,
+              temperature,
+              light,
+              wind
+            ].join(",")
+          );
+        }
+
+        const csvContent = rows.join("\n");
+
+        const blob = new Blob(
+          [csvContent],
+          {
+            type: "text/csv;charset=utf-8"
+          }
+        );
+
+        const downloadUrl =
+          URL.createObjectURL(blob);
+
+        const link =
+          document.createElement("a");
+
+        const currentDate =
+          new Date().toISOString().split("T")[0];
+
+        link.href = downloadUrl;
+
+        link.download =
+          `smart_pioneers_iot_reading_export_${currentDate}.csv`;
+
+        document.body.appendChild(link);
+
+        link.click();
+
+        link.remove();
+
+        URL.revokeObjectURL(downloadUrl);
+
+        showStatus(
+          `CSV exported successfully with ${data.feeds.length} records.`,
+          "success"
+        );
+
+      } catch (error) {
+        console.error(
+          "CSV Export Error:",
+          error
+        );
+
+        showStatus(
+          "Failed to export the CSV file.",
+          "error"
+        );
+
+      } finally {
+        elements.downloadCsvBtn.disabled = false;
+        elements.downloadCsvBtn.innerHTML =
+          originalButtonText;
+      }
+    }
+
+    elements.downloadCsvBtn.addEventListener(
+      "click",
+      downloadCsv
+    );
+
+    // =====================================================
+    // 10. STARTUP
+    // =====================================================
+
+    async function initializeDashboard() {
+      setConnectionStatus(
+        "CONNECTING...",
+        false
+      );
+
+      await fetchHistoricalData();
+      await fetchThingSpeakData();
+
+      window.setInterval(
+        fetchThingSpeakData,
+        UPDATE_INTERVAL
+      );
+    }
+
+    initializeDashboard();
+  </script>
+
+</body>
+
+</html>
