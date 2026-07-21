@@ -167,6 +167,19 @@ The dashboard provides:
 
 ---
 
+## 🖥️ Dashboard Screenshots
+
+### Main Monitoring Dashboard
+
+<img width="888" height="602" alt="Screenshot 2026-07-21 191417" src="https://github.com/user-attachments/assets/2a3de611-27e8-4d3f-9281-18942580177c" />
+
+
+### Live Data Charts
+
+<img width="887" height="498" alt="Screenshot 2026-07-21 191439" src="https://github.com/user-attachments/assets/599a9d24-ec55-4179-afa5-ffa19760f9c4" />
+
+---
+
 ## 📚 Documentation
 
 The complete project documentation is available here:
